@@ -43,16 +43,29 @@ SPECTER2 코사인 + 제목·저자 BM25/RRF로 로컬 검색하지만, 설명 �
 ### Zotero 신규 논문 자동 리뷰와 KG 갱신 (macOS, Python 3.12)
 
 개인 라이브러리의 `zotero.intake_topic`에 해당하는 컬렉션을 약 3분마다 확인합니다.
-`ai4s+scisci`는 **AI4S와 SciSci 두 컬렉션의 합집합**입니다. 최초 목록은 건너뛰고,
+`ai4s+scisci`는 **AI4S와 SciSci 두 컴렉션의 합집합**입니다. 최초 목록은 건너뛰고,
 새로 들어온 항목에 로컬 PDF가 하나 있고 저장이 끝났을 때 처리합니다. 이미 등록한
-논문은 중복 생성하지 않습니다. Zotero 원본은 읽기 전용입니다.
+논문은 중복 생성하지 않습니다. Zotero 원본은 읽기 전용입니다. 등록된 논문의 토픽은
+그 항목이 실제로 들어 있는 구성 컴렉션(`scisci`, `ai4s`, 또는 둘 다)이 먼저이고 합집합
+`ai4s+scisci`가 뒤따릅니다. 첫 번째가 `primary_topic`이며, 각 토픽에서 분류·관련 논문·뷰가
+만들어집니다.
 
 자동 리뷰는 Claude Code 개인 구독으로 Sonnet 5.5에 논문에서 추출한 텍스트와
 서지 정보를 보냅니다. 리뷰와 Data Artifacts 분석 모두 구독 인증이 필요합니다.
 API 키나 다른 모델로 자동 전환하지 않습니다. 자체 결제 한도는 두지 않습니다.
 [Claude 구독 사용량](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)과
 [추가 사용량 설정](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)이 적용됩니다.
-수동 리뷰 및 KG 질문의 모델 설정은 독립적입니다.
+수동 리뷰 및 KG 질문의 모델 설정은 독립적입니다. Paper Curio에서 리뷰 제공자를
+‘Claude 구독’으로 고르면 리뷰, 관련 논문 연결 설명, 논문 비교·요약도 같은 구독
+(`credential:claude-subscription`, Sonnet 5.5)으로 실행되고 API 키를 읽지 않습니다.
+배치 스크립트(`topic_modeling.py` Step 6, `rebuild_connections.py`,
+`refresh_paper_connections.py`, `classify_papers.py`)의 관련 논문 연결 설명은
+`config.json`의 `"relation_explanations": {"credential": "claude-subscription"}`로
+같은 구독에 올립니다. 이 항목이 없으면 Anthropic API 키(`claude-sonnet-5`)를 씁니다.
+한쪽에서 만든 설명은 다른 쪽에서도 캐시로 재사용합니다. 서브토픽 명명·카테고리 그룹화,
+카테고리 요약, 인사이트, 타임라인 서사는 여전히 API 키로 실행합니다.
+Claude Code는 로그인을 키체인에 `USER`별로 저장하므로 모든 호출은 실제 사용자 이름으로
+실행해 한 번의 로그인을 리뷰·KG·터미널이 공유합니다.
 
 처음 설치할 때 저장소 루트에서 Python 3.12 환경으로 다음 명령을 실행합니다.
 
@@ -86,9 +99,11 @@ KG 서버 코드를 변경했다면 대화와 초안을 저장하고
 리뷰 처리 상태는 `python pipeline/auto_review.py --status`로 확인합니다. 일시 정지는 `--pause`,
 재개는 `--enable`입니다. 처리 상태와 기준 목록은 `.cache/auto-review/`에 보존합니다.
 
-리뷰가 완료되면 로컬 인덱스와 서지 DB에 등록하고 KG를 갱신합니다. 자동 감시는
-토픽 사이트의 유료 임베딩, 배포, 이메일을 실행하지 않습니다. KG 갱신 실패는
-`kg_pending`으로 남겨 다음 주기에 갱신만 재시도합니다. 생성 중 중단 등으로
+리뷰가 완료되면 로컬 인덱스와 서지 DB에 등록한 뒤 수동 리뷰와 같은 마무리를 합니다.
+연관 논문(분류, 후보 검색, Anthropic API 키로 쓰는 관계 설명)을 계산하고, 토픽 사이트의
+화면과 검색 인덱스(검색 인덱스는 Google 임베딩 비용이 생길 수 있음), KG를 갱신합니다.
+배포와 이메일은 실행하지 않습니다. 연관 논문이나 화면 갱신이 실패하면
+`kg_pending`으로 남겨 다음 주기에 실패한 단계부터 다시 시도합니다. 생성 중 중단 등으로
 `held`에 표시된 논문은 원인 확인 후 `python pipeline/auto_review.py --retry ITEM_KEY`로
 다시 대기열에 넣습니다. 이때 구독 사용량이 다시 차감될 수 있습니다.
 
@@ -280,6 +295,7 @@ ingest하며, `--changed-only --skip-zotero --offline --no-email`로 외부 동�
 | 같이 보면 좋은 논문 | 후보: SPECTER2 + BM25/RRF · 설명: `claude-sonnet-5` | 후보 검색은 로컬 · 설명 캐시 미스 시 위 Sonnet 요율로 과금 |
 | Figure 검증 (vision judge) | `claude-haiku-4-5` | $1 / $5 |
 | 타임라인 내러티브 | `claude-opus-5` (5) | $5 / $25 |
+| 타임라인 그림 (PaperBanana) | 플래너·크리틱: `gemini-3.1-pro-preview` · 이미지: `gemini-nano-banana-3` | Gemini 3.1 Pro $2 / $12 (20만 토큰 초과 입력은 $4) + Nano Banana 이미지 요율. 그림 1장당 플래너 입력 ≈ 8.8만 토큰(참조 다이어그램 10개 포함) + 크리틱 ≤3회(각 ≈ 1만) + 이미지 ≤3장. 참조 다이어그램 선택은 로컬 BM25(`lib/paperbanana.rank_references`)라 과금이 없습니다 — 2026-12-25 이전에는 PaperBanana Retriever가 장당 81만 토큰을 Gemini에 보내 장당 약 $3.3가 추가로 들었습니다 |
 | 분류 | — (HDBSCAN + UMAP) | **LLM 호출 0회 → $0** |
 | 검색 임베딩 | Google `gemini-embedding-001` | Google 임베딩 요금(소액) |
 
@@ -291,7 +307,8 @@ ingest하며, `--changed-only --skip-zotero --offline --no-email`로 외부 동�
 **월간 리뷰·타임라인 대략치** — 주간 ~20편(월 ~80편) 사이클 기준, 관련 논문 설명 비용 제외:
 
 - 리뷰: 80편 × ~$0.11 ≈ **$9**
-- 타임라인(변경된 카테고리만, Opus, 비정기) ≈ **$1–3**
+- 타임라인 내러티브(변경된 카테고리만, Opus, 비정기) ≈ **$1–3**
+- 타임라인 그림(카테고리당 후보 3장 × 플래너·크리틱·이미지) ≈ 카테고리당 **$1 안팎 + 이미지 요금**. 토픽 전체(카테고리 10개 + 대표 그림, 후보 33장)를 다시 그리면 그림만 수십 달러이므로 `--categories`로 바뀐 카테고리만 그립니다.
 - **소계** ≈ **$10–12**. 관련 논문 설명의 캐시 미스 비용은 여기에 추가됩니다(Insights opt-in `--insights` 또는 전체 타임라인 재생성 시에도 증가).
 
 > **각주**: 분류(HDBSCAN)는 LLM을 전혀 호출하지 않으므로 비용이 없습니다. 관련 논문은 로컬 후보 검색과 유료 LLM 설명 생성을 구분합니다. Deep Research 답변 생성은 독자 BYOK라 운영자 비용에 포함되지 않습니다.
