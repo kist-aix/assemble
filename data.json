@@ -19,7 +19,7 @@
       "emoji": "✨",
       "name": "im-not-ai",
       "desc": "AI가 쓴 한글을 사람 글처럼 윤문하는 에이전트 스킬 (Claude Code · Codex CLI · Gemini CLI · GitHub Copilot CLI) — Korean AI-text humanizer: detects and rewrites translationese, mechanical parallelism, awkward AI vocabulary and 80+ other AI tells",
-      "stars": 7242,
+      "stars": 7246,
       "category": "skill",
       "subTags": [],
       "url": "https://github.com/kist-aix/im-not-ai",
@@ -43,7 +43,7 @@
       "emoji": "✨",
       "name": "scientific-agent-skills",
       "desc": "Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 250,000+ scientists worldwide. 177 ready-to-use validated skills plus 100+ scientific databases covering biology, chemistry, medicine, and drug discovery. Compatible with Cursor, Claude Code, Codex, Pi, Antigravity, and the open Agent Skills standard.",
-      "stars": 62321,
+      "stars": 62394,
       "category": "skill",
       "subTags": [
         "연구"
@@ -56,7 +56,7 @@
       "emoji": "✨",
       "name": "harness",
       "desc": "A meta-skill that designs domain-specific agent teams, defines specialized agents, and generates the skills they use.",
-      "stars": 9493,
+      "stars": 9500,
       "category": "harness",
       "subTags": [],
       "url": "https://github.com/kist-aix/harness",
@@ -67,7 +67,7 @@
       "emoji": "✨",
       "name": "harness-100",
       "desc": "Harness 100",
-      "stars": 1343,
+      "stars": 1344,
       "category": "harness",
       "subTags": [],
       "url": "https://github.com/kist-aix/harness-100",
@@ -78,7 +78,7 @@
       "emoji": "✨",
       "name": "academic-research-skills",
       "desc": "Academic Research Skills for Claude Code: research → write → review → revise → finalize",
-      "stars": 62310,
+      "stars": 62379,
       "category": "skill",
       "subTags": [
         "연구"
@@ -91,7 +91,7 @@
       "emoji": "✨",
       "name": "science-skills",
       "desc": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
-      "stars": 3915,
+      "stars": 3919,
       "category": "skill",
       "subTags": [
         "연구"
@@ -143,7 +143,7 @@
       "emoji": "✨",
       "name": "autoresearch",
       "desc": "Claude Autoresearch Skill — Autonomous goal-directed iteration for Claude Code. Inspired by Karpathy's autoresearch. Modify → Verify → Keep/Discard → Repeat forever.",
-      "stars": 7028,
+      "stars": 7031,
       "category": "skill",
       "subTags": [
         "연구"
